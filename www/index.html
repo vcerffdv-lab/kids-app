@@ -100,7 +100,7 @@ async function record(k,b){if(rec){rec.stop();return}
   r.onstop=()=>{st.getTracks().forEach(t=>t.stop());rec=null;const f=new FileReader();f.onload=()=>{voice[k]=f.result;save('voice',voice);if(!load('voice',{})[k])alert('المساحة لا تكفي لحفظ التسجيل');if(b.isConnected)parents()};f.readAsDataURL(new Blob(parts,{type:r.mimeType}))};
   r.start();b.textContent='⏹️ إيقاف';setTimeout(()=>{if(r.state=='recording')r.stop()},4000)}catch(e){rec=null;alert('اسمح للتطبيق باستخدام الميكروفون')}}
 home();
-const AD_TEST=true,AD_ID='ca-app-pub-8652368711390525/2574447890';
+const AD_TEST=false,AD_ID='ca-app-pub-8652368711390525/2574447890';
 async function ads(){const A=window.Capacitor?.Plugins?.AdMob;if(!A)return;
  try{await A.initialize({tagForChildDirectedTreatment:true,tagForUnderAgeOfConsent:true,maxAdContentRating:'General'});
  let shown=false,busy=Promise.resolve();
