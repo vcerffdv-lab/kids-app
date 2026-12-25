@@ -88,5 +88,16 @@ function page(st,i){const [,title,pages,q,ans]=st;
   $('pv').onclick=()=>i?page(st,i-1):stories();$('rd').onclick=()=>say(text);$('nx').onclick=()=>page(st,i+1);say(text);return}
  done=false;const o=mix(ans);$('m').innerHTML=back+`<p style="font-size:60px">🤔</p><p>${q}</p><div class="g g2">${o.map((x,j)=>`<button data-a="${j}">${x}</button>`).join('')}</div>`;
  $('m').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>pick(o[b.dataset.a]===ans[0],b,stories));say(q)}
+const VOICE={'أحسنت':'برافو (إجابة صح)','حاول مرة ثانية':'حاول تاني (إجابة غلط)','مبروك، كسبت ميدالية':'مبروك الميدالية'};
+let voice=load('voice',{}),rec=null;const player=new Audio(),baseSay=say;
+say=t=>{player.pause();if(voice[t]){player.src=voice[t];return player.play().catch(()=>baseSay(t))}return baseSay(t)};
+const baseParents=parents;parents=()=>{baseParents();$('m').insertAdjacentHTML('beforeend','<h3>🎙️ صوت ماما وبابا</h3><p><small>التسجيل لحد 4 ثواني ويُحفظ على الموبايل فقط</small></p>'+Object.entries(VOICE).map(([k,n],i)=>`<p>${n} ${voice[k]?'✅':''}</p><div class="g"><button data-r="${i}">⏺️ سجّل</button><button data-p="${i}">▶️ اسمع</button><button data-d="${i}">🗑️ امسح</button></div>`).join(''));
+ const K=Object.keys(VOICE),q=(a,f)=>$('m').querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>f(K[b.dataset[a]],b));
+ q('r',record);q('p',k=>say(k));q('d',k=>{delete voice[k];save('voice',voice);parents()});$('m').querySelector('.back').onclick=()=>{rec?.stop();home()}};
+async function record(k,b){if(rec){rec.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[],r=rec=new MediaRecorder(st);
+  r.ondataavailable=e=>parts.push(e.data);
+  r.onstop=()=>{st.getTracks().forEach(t=>t.stop());rec=null;const f=new FileReader();f.onload=()=>{voice[k]=f.result;save('voice',voice);if(!load('voice',{})[k])alert('المساحة لا تكفي لحفظ التسجيل');if(b.isConnected)parents()};f.readAsDataURL(new Blob(parts,{type:r.mimeType}))};
+  r.start();b.textContent='⏹️ إيقاف';setTimeout(()=>{if(r.state=='recording')r.stop()},4000)}catch(e){rec=null;alert('اسمح للتطبيق باستخدام الميكروفون')}}
 home();
 </script></body></html>
