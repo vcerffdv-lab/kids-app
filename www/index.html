@@ -63,10 +63,10 @@ const ISL=[['letters','🏝️','جزيرة الحروف',0],['numbers','🌋','
 const duck=()=>`<div style="font-size:30px;height:34px">${hat}</div><div style="font-size:80px;line-height:1.1;animation:pop .6s">🐥</div>`;
 const freeHome=home;
 home=()=>{curCat='';score();if(!kid){$('m').innerHTML=duck()+'<p>أنا بطوط! اسمك إيه؟</p><input id="nm" maxlength="12" style="font:inherit;padding:10px;border-radius:16px;width:70%"><p><button id="go">يلا نبدأ 🚀</button></p>';$('go').onclick=()=>{kid=$('nm').value.trim()||'يا بطل';save('kid',kid);say('أهلا '+kid);home()};return}
- $('m').innerHTML=duck()+'<p id="hi"></p><div class="g" style="grid-template-columns:1fr">'+ISL.map(([k,i,t,n])=>`<button data-k="${k}" style="${total<n?'filter:grayscale(1);opacity:.5':''}"><b>${total<n?'🔒':i}</b>${t} ${medals.includes(k)?'🏅':''}${total<n?'<small> يفتح عند '+n+' ⭐</small>':''}</button>`).join('')+'</div><p></p><div class="g"><button id="fr">📚 تعلّم والعب</button><button id="sh">🛍️ المتجر</button><button id="pa">👨‍👩‍👧 للأهل</button></div>';
+ $('m').innerHTML=duck()+'<p id="hi"></p><div class="g" style="grid-template-columns:1fr">'+ISL.map(([k,i,t,n])=>`<button data-k="${k}" style="${total<n?'filter:grayscale(1);opacity:.5':''}"><b>${total<n?'🔒':i}</b>${t} ${medals.includes(k)?'🏅':''}${total<n?'<small> يفتح عند '+n+' ⭐</small>':''}</button>`).join('')+'</div><p></p><div class="g"><button id="st">📖 قصص</button><button id="fr">📚 تعلّم والعب</button><button id="sh">🛍️ المتجر</button><button id="pa">👨‍👩‍👧 للأهل</button></div>';
  $('hi').textContent='أهلا '+kid+'! اختار جزيرة';
  $('m').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const [k,,t,n]=ISL.find(x=>x[0]==b.dataset.k);if(total<n){say('اجمع نجوم أكثر');return}level(k,0)});
- $('fr').onclick=()=>{freeHome();$('m').insertAdjacentHTML('afterbegin',back)};$('sh').onclick=shop;$('pa').onclick=parents};
+ $('st').onclick=stories;$('fr').onclick=()=>{freeHome();$('m').insertAdjacentHTML('afterbegin',back)};$('sh').onclick=shop;$('pa').onclick=parents};
 function level(k,step){curCat=k;done=false;
  if(step==5){if(!medals.includes(k)){medals.push(k);save('medals',medals)}party();say('مبروك، كسبت ميدالية');$('m').innerHTML=back+duck()+'<b>🏅</b><p>خلصت الجزيرة!</p>';return}
  const o=mix(DATA[k]).slice(0,step<2?3:4),a=o[rnd(o.length)],q=(k=='letters'?'أين حرف ال':'أين ')+a[1];
@@ -77,5 +77,16 @@ function shop(){const items=[['🎩',5],['🧢',8],['🎀',10],['👓',15],['�
  $('m').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const [x,p]=items[b.dataset.i];if(!owned.includes(x)){if(stars<p){say('محتاج نجوم أكثر');return}stars-=p;try{localStorage.stars=stars}catch(e){}owned.push(x);save('owned',owned);party()}hat=x;save('hat',hat);shop()})}
 function parents(){const n={letters:'الحروف',numbers:'الأرقام',animals:'الحيوانات',colors:'الألوان',shapes:'الأشكال'};
  $('m').innerHTML=back+`<p>مجموع النجوم: ${total} | الميداليات: ${medals.length}</p>`+Object.entries(n).map(([k,t])=>{const [r,w]=stat[k]||[0,0];return `<p>${t}: ✅ ${r} ❌ ${w}</p>`}).join('')}
+const ST=[
+['🐜','النملة نونو',[['🐜🍞','وجدت النملة نونو قطعة خبز كبيرة.'],['😓','حاولت أن تحملها وحدها فلم تستطع.'],['🐜🐜🐜','نادت صديقاتها، فحملنها معًا.'],['🎉','قالت نونو: معًا نقدر على كل شيء.']],'ماذا فعلت نونو؟',['طلبت المساعدة','تركت الخبز']],
+['🐰','أرنوب يقول الحقيقة',[['🐰🏺','كان أرنوب يلعب فكسر إناء أمه.'],['😟','خاف، وفكر أن يخبئه.'],['🗣️','ثم قال: أنا كسرته يا أمي، وأنا آسف.'],['🤗','حضنته أمه وقالت: أنا فخورة بصدقك.']],'ماذا قال أرنوب؟',['قال الحقيقة','قال لم أفعل']],
+['🐱','القطة مشمشة والمطر',[['🌧️','نزل المطر، ورأت مشمشة عصفورًا صغيرًا يرتجف.'],['☂️','فتحت مظلتها وغطته.'],['☀️','طلعت الشمس، فغنى لها العصفور.'],['💛','فرحت مشمشة، فالرحمة جميلة.']],'بماذا غطت مشمشة العصفور؟',['بالمظلة','بالحذاء']],
+['🧸','سلمى ترتب غرفتها',[['🧸⚽','كانت ألعاب سلمى في كل مكان.'],['🔍','بحثت عن دبها فلم تجده.'],['📦','رتبت ألعابها في الصندوق.'],['🥰','وجدت الدب، وقالت: الترتيب مفيد.']],'أين وضعت سلمى ألعابها؟',['في الصندوق','في الشارع']]];
+function stories(){curCat='';$('m').innerHTML=back+'<div class="g g2">'+ST.map((x,i)=>`<button data-s="${i}"><b>${x[0]}</b>${x[1]}</button>`).join('')+'</div>';$('m').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>page(ST[b.dataset.s],0))}
+function page(st,i){const [,title,pages,q,ans]=st;
+ if(i<pages.length){const [pic,text]=pages[i];$('m').innerHTML=back+`<p>${title}</p><p style="font-size:80px;margin:0;animation:pop .6s">${pic}</p><p style="font-size:28px">${text}</p><div class="g"><button id="pv">السابق</button><button id="rd">🔊 اقرأ</button><button id="nx">التالي</button></div>`;
+  $('pv').onclick=()=>i?page(st,i-1):stories();$('rd').onclick=()=>say(text);$('nx').onclick=()=>page(st,i+1);say(text);return}
+ done=false;const o=mix(ans);$('m').innerHTML=back+`<p style="font-size:60px">🤔</p><p>${q}</p><div class="g g2">${o.map((x,j)=>`<button data-a="${j}">${x}</button>`).join('')}</div>`;
+ $('m').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>pick(o[b.dataset.a]===ans[0],b,stories));say(q)}
 home();
 </script></body></html>
