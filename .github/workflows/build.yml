@@ -10,8 +10,13 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - run: npm install
+      - run: npm install @capacitor-community/admob@6.0.0
       - run: npx cap add android
       - run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' $M
+          sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-8652368711390525~7196219187"/></application>#' $M
+          sed -i 's#</manifest>#<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/></manifest>#' $M
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/></manifest>#' android/app/src/main/AndroidManifest.xml
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
           cd android && chmod +x gradlew && ./gradlew assembleRelease
