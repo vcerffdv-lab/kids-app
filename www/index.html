@@ -1,0 +1,44 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>عالم الصغار</title>
+<style>
+body{margin:0;background:#fff6e5;color:#2b2150;font:22px/1.6 sans-serif;text-align:center;padding:env(safe-area-inset-top) 0 40px;user-select:none}
+header{background:#6c4ccf;color:#fff;padding:14px;font-size:28px;border-radius:0 0 28px 28px}
+main{padding:12px;max-width:600px;margin:auto}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.g2{grid-template-columns:repeat(2,1fr)}
+button{font:inherit;border:0;border-radius:22px;padding:14px 6px;background:#fff;color:inherit;box-shadow:0 5px 0 #0002;min-height:80px}
+button:active{transform:translateY(4px)}b{display:block;font-size:48px;line-height:1.3}
+.back{background:#ff8a5b;color:#fff;min-height:0;padding:8px 24px;margin-bottom:12px}
+canvas{background:#fff;border-radius:22px;touch-action:none;width:100%;max-width:360px}
+</style></head><body><header>🌈 عالم الصغار <small id="s"></small></header><main id="m"></main>
+<script>
+const $=i=>document.getElementById(i);let stars=0;try{stars=+localStorage.stars||0}catch(e){}
+const score=()=>$('s').textContent='⭐ '+stars;
+async function say(t){const T=window.Capacitor?.Plugins?.TextToSpeech;try{if(T){await T.stop();await T.speak({text:t,lang:'ar-SA',rate:.8})}else{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';speechSynthesis.speak(u)}}catch(e){$('s').textContent='ثبّت صوت عربي للموبايل'}}
+const rows=s=>s.split(',').map(x=>x.split(' '));
+const DATA={
+letters:rows('أ ألف 🦁 أسد,ب باء 🦆 بطة,ت تاء 🍎 تفاحة,ث ثاء 🦊 ثعلب,ج جيم 🐪 جمل,ح حاء 🐴 حصان,خ خاء 🐑 خروف,د دال 🐻 دب,ذ ذال 🐺 ذئب,ر راء 🪶 ريشة,ز زاي 🦒 زرافة,س سين 🐟 سمكة,ش شين ☀️ شمس,ص صاد 🚀 صاروخ,ض ضاد 🐸 ضفدع,ط طاء ✈️ طائرة,ظ ظاء ✉️ ظرف,ع عين 🍇 عنب,غ غين 🦌 غزال,ف فاء 🐘 فيل,ق قاف 🌙 قمر,ك كاف 🐶 كلب,ل لام 🍋 ليمون,م ميم 🍌 موز,ن نون 🐝 نحلة,ه هاء 🌙 هلال,و واو 🌹 وردة,ي ياء ✋ يد'),
+numbers:rows('١ واحد,٢ اثنان,٣ ثلاثة,٤ أربعة,٥ خمسة,٦ ستة,٧ سبعة,٨ ثمانية,٩ تسعة,١٠ عشرة'),
+animals:rows('🐱 قطة,🐶 كلب,🦁 أسد,🐘 فيل,🐪 جمل,🐴 حصان,🐄 بقرة,🐑 خروف,🐔 دجاجة,🦆 بطة,🐟 سمكة,🐝 نحلة'),
+colors:rows('🔴 أحمر,🔵 أزرق,🟢 أخضر,🟡 أصفر,🟠 برتقالي,🟣 بنفسجي,⚫ أسود,⚪ أبيض,🟤 بني'),
+shapes:rows('● دائرة,■ مربع,▲ مثلث,▬ مستطيل,★ نجمة,♥ قلب')};
+const MENU=[['letters','🔤','الحروف'],['numbers','🔢','الأرقام'],['animals','🐘','الحيوانات'],['colors','🎨','الألوان'],['shapes','🔷','الأشكال'],['trace','✏️','اكتب الحرف'],['quiz','🎯','اسمع واختار'],['count','🍓','عدّ معايا']];
+const back='<button class="back" onclick="home()">🏠 الرئيسية</button>';
+function home(){score();$('m').innerHTML='<div class="g g2">'+MENU.map(([k,i,t])=>`<button onclick="${DATA[k]?`list('${k}')`:k+'()'}"><b>${i}</b>${t}</button>`).join('')+'</div>'}
+const words=(k,x)=>k=='letters'?`${x[1]}، ${x[3]}`:x[1];
+function list(k){$('m').innerHTML=back+'<div class="g">'+DATA[k].map((x,i)=>`<button onclick="say(words('${k}',DATA.${k}[${i}]))"><b>${x[0]}</b>${k=='letters'?x[2]+' '+x[3]:x[1]}</button>`).join('')+'</div>'}
+const rnd=n=>Math.random()*n|0,mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+let done=false;
+function pick(ok,el,next){if(done)return;if(ok){done=true;stars++;try{localStorage.stars=stars}catch(e){}score();el.style.background='#8ee58e';say('أحسنت');setTimeout(()=>{if(el.isConnected)next()},1400)}else{el.style.background='#ffb3b3';say('حاول مرة ثانية')}}
+function quiz(){done=false;const k=['letters','numbers','animals','colors','shapes'][rnd(5)],o=mix(DATA[k]).slice(0,4),a=o[rnd(4)],q=k=='letters'?'أين حرف ال'+a[1]:'أين '+a[1];
+ $('m').innerHTML=back+`<button id="q">🔊 اسمع السؤال</button><p>${q}؟</p><div class="g g2">${o.map((x,i)=>`<button data-i="${i}"><b>${x[0]}</b></button>`).join('')}</div>`;
+ $('q').onclick=()=>say(q);$('m').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>pick(o[b.dataset.i]===a,b,quiz));say(q)}
+function count(){done=false;const n=1+rnd(9),f=['🍓','🍌','🐥','⚽','🎈'][rnd(5)],o=new Set([n]);while(o.size<3)o.add(1+rnd(9));
+ $('m').innerHTML=back+`<p>كم عددهم؟</p><p style="font-size:44px">${f.repeat(n)}</p><div class="g">${mix([...o]).map(v=>`<button data-v="${v}"><b>${DATA.numbers[v-1][0]}</b></button>`).join('')}</div>`;
+ $('m').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>pick(+b.dataset.v==n,b,count));say('كم عددهم؟')}
+let t=0;
+function trace(){const x=DATA.letters[t];$('m').innerHTML=back+`<p>امشِ بصباعك على حرف ال${x[1]}</p><canvas id="c" width="360" height="360"></canvas><div class="g"><button id="p">السابق</button><button id="e">امسح</button><button id="n">التالي</button></div>`;
+ const c=$('c'),g=c.getContext('2d'),draw=()=>{g.clearRect(0,0,360,360);g.fillStyle='#ddd';g.font='250px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(x[0],180,170)};draw();say(x[1]);
+ const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*360/r.height]};let on=false;
+ c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(...at(e))};c.onpointerup=c.onpointercancel=()=>on=false;
+ c.onpointermove=e=>{if(!on)return;g.lineTo(...at(e));g.strokeStyle='#6c4ccf';g.lineWidth=18;g.lineCap='round';g.stroke()};
+ $('e').onclick=draw;$('n').onclick=()=>{t=(t+1)%28;trace()};$('p').onclick=()=>{t=(t+27)%28;trace()}}
+home();
+</script></body></html>
