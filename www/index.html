@@ -56,5 +56,26 @@ addEventListener('click',e=>{if(e.target.closest('button'))tone(600,.08,.1)});
 function party(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,.2,i*.12));for(let i=0;i<30;i++){const c=document.createElement('div');c.className='cf';c.textContent=['🎉','⭐','🎈','🌸','✨'][i%5];c.style.left=Math.random()*95+'%';c.style.animationDelay=Math.random()*.5+'s';document.body.append(c);setTimeout(()=>c.remove(),2200)}}
 const oldPick=pick;pick=(ok,el,next)=>{if(done)return;if(ok)party();else tone(180,.3,.2);oldPick(ok,el,next)};
 ['🎈','☁️','🦋','⭐','🌸','☁️','🎈','🐝'].forEach((x,i)=>{const d=document.createElement('div');d.className='fl';d.textContent=x;d.style.left=i*12+2+'%';d.style.animationDuration=12+i*2%9+'s';d.style.animationDelay=-i*3+'s';document.body.append(d)});
+const load=(k,d)=>{try{return JSON.parse(localStorage['a_'+k])??d}catch(e){return d}},save=(k,v)=>{try{localStorage['a_'+k]=JSON.stringify(v)}catch(e){}};
+let total=load('total',stars),owned=load('owned',[]),hat=load('hat',''),kid=load('kid',''),stat=load('stat',{}),medals=load('medals',[]),curCat='';
+const basePick=pick;pick=(ok,el,next)=>{if(done)return;if(curCat){const x=stat[curCat]||(stat[curCat]=[0,0]);x[ok?0:1]++;save('stat',stat)}if(ok)save('total',++total);basePick(ok,el,next)};
+const ISL=[['letters','🏝️','جزيرة الحروف',0],['numbers','🌋','جبل الأرقام',5],['animals','🌴','غابة الحيوانات',12],['colors','🌈','وادي الألوان',20],['shapes','🏰','قلعة الأشكال',30]];
+const duck=()=>`<div style="font-size:30px;height:34px">${hat}</div><div style="font-size:80px;line-height:1.1;animation:pop .6s">🐥</div>`;
+const freeHome=home;
+home=()=>{curCat='';score();if(!kid){$('m').innerHTML=duck()+'<p>أنا بطوط! اسمك إيه؟</p><input id="nm" maxlength="12" style="font:inherit;padding:10px;border-radius:16px;width:70%"><p><button id="go">يلا نبدأ 🚀</button></p>';$('go').onclick=()=>{kid=$('nm').value.trim()||'يا بطل';save('kid',kid);say('أهلا '+kid);home()};return}
+ $('m').innerHTML=duck()+'<p id="hi"></p><div class="g" style="grid-template-columns:1fr">'+ISL.map(([k,i,t,n])=>`<button data-k="${k}" style="${total<n?'filter:grayscale(1);opacity:.5':''}"><b>${total<n?'🔒':i}</b>${t} ${medals.includes(k)?'🏅':''}${total<n?'<small> يفتح عند '+n+' ⭐</small>':''}</button>`).join('')+'</div><p></p><div class="g"><button id="fr">📚 تعلّم والعب</button><button id="sh">🛍️ المتجر</button><button id="pa">👨‍👩‍👧 للأهل</button></div>';
+ $('hi').textContent='أهلا '+kid+'! اختار جزيرة';
+ $('m').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const [k,,t,n]=ISL.find(x=>x[0]==b.dataset.k);if(total<n){say('اجمع نجوم أكثر');return}level(k,0)});
+ $('fr').onclick=()=>{freeHome();$('m').insertAdjacentHTML('afterbegin',back)};$('sh').onclick=shop;$('pa').onclick=parents};
+function level(k,step){curCat=k;done=false;
+ if(step==5){if(!medals.includes(k)){medals.push(k);save('medals',medals)}party();say('مبروك، كسبت ميدالية');$('m').innerHTML=back+duck()+'<b>🏅</b><p>خلصت الجزيرة!</p>';return}
+ const o=mix(DATA[k]).slice(0,step<2?3:4),a=o[rnd(o.length)],q=(k=='letters'?'أين حرف ال':'أين ')+a[1];
+ $('m').innerHTML=back+`<p>${'🟢'.repeat(step)}${'⚪'.repeat(5-step)}</p><button id="q">🔊 ${q}؟</button><p></p><div class="g g2">${o.map((x,i)=>`<button data-i="${i}"><b>${x[0]}</b></button>`).join('')}</div>`;
+ $('q').onclick=()=>say(q);$('m').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>pick(o[b.dataset.i]===a,b,()=>level(k,step+1)));say(q)}
+function shop(){const items=[['🎩',5],['🧢',8],['🎀',10],['👓',15],['👑',30],['🚀',50]];score();
+ $('m').innerHTML=back+duck()+'<div class="g">'+items.map(([x,p],i)=>`<button data-i="${i}"><b>${x}</b>${owned.includes(x)?'البسه':p+' ⭐'}</button>`).join('')+'</div>';
+ $('m').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const [x,p]=items[b.dataset.i];if(!owned.includes(x)){if(stars<p){say('محتاج نجوم أكثر');return}stars-=p;try{localStorage.stars=stars}catch(e){}owned.push(x);save('owned',owned);party()}hat=x;save('hat',hat);shop()})}
+function parents(){const n={letters:'الحروف',numbers:'الأرقام',animals:'الحيوانات',colors:'الألوان',shapes:'الأشكال'};
+ $('m').innerHTML=back+`<p>مجموع النجوم: ${total} | الميداليات: ${medals.length}</p>`+Object.entries(n).map(([k,t])=>{const [r,w]=stat[k]||[0,0];return `<p>${t}: ✅ ${r} ❌ ${w}</p>`}).join('')}
 home();
 </script></body></html>
